@@ -457,7 +457,11 @@ function viewLogistics(params) {
     if (weekend(d) && !rest.length) continue;
     const info = (dc.days || {})[d] || {};
     const txt = [...(info.banners || [])];
-    if (info.base && rest.some((e) => e.where && e.where.mode === "in-person" && e.attending !== false)) txt.push(`day starts from ${info.base.name}${info.base.assumed ? " (assumed)" : ""}`);
+    if (info.base) {                             // mirrors base_note() in diarycheck.py (office rule, Richard 30/11)
+      if (des.some((e) => e.where && e.where.mode === "in-person" && e.attending !== false)) txt.push(`day starts from ${info.base.name}${info.base.assumed ? " (assumed)" : ""}`);
+      else if (info.base.why === "office rule") txt.push("in the office (assumed: Teams only, not marked working from home)");
+      else if (info.base.why === "Wednesday") txt.push("home (assumed: Wednesday)");
+    }
     const sec = h("div", { class: "sec lg-day" }, h("h2", {}, dayHead(d), d === today ? h("span", { class: "count" }, "today") : null),
       txt.length ? h("p", { class: "note" }, txt.join(" · ")) : null);
     out.push(sec);
