@@ -1,7 +1,7 @@
 // Offline shell for the Captain's Log. The app's own files and its libraries are served
 // from the cache and refreshed in the background; the index itself lives in IndexedDB and
 // GitHub calls always go to the network. Bump VERSION when the shell changes shape.
-const VERSION = "cl-shell-5";
+const VERSION = "cl-shell-6";
 const SHELL = [
   "./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/index.js", "js/brief.js", "js/store.js", "js/dash.js", "js/fullpage.js",

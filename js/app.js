@@ -997,6 +997,64 @@ function viewEvents() {
   return out;
 }
 
+// ---------------------------------------------------------------------------
+// Crib sheets (Richard, 24/11/2026): short talking-point sheets for an event or a call,
+// on the bottom menu. Each is a note in Sales/Crib Sheets/ with frontmatter date, for
+// and topic; the newest comes first. A "> [!say]" callout is the line to say, set large;
+// "> [!warning]" is the boundary.
+// ---------------------------------------------------------------------------
+const CRIB_DIR = "Sales/Crib Sheets/";
+
+function cribFront(uid) {
+  const body = ix.body(uid) || "";
+  const fm = /^---\n([\s\S]*?)\n---\n?/.exec(body);
+  const field = (k) => { const m = fm && new RegExp("^" + k + ":\\s*(.+)$", "m").exec(fm[1]); return m ? m[1].trim().replace(/^["']|["']$/g, "") : ""; };
+  const rest = fm ? body.slice(fm[0].length) : body;
+  const h1 = /^\s*#\s+(.+)\n/.exec(rest);
+  return { date: field("date"), forWhat: field("for"), topic: field("topic"),
+    title: h1 ? h1[1].trim() : ix.get(uid).title.replace(/^Crib\s*-\s*/i, "").replace(/\s*\d{8}$/, ""),
+    body: h1 ? rest.slice(h1.index + h1[0].length) : rest };
+}
+
+function cribSheets() {
+  return ix.all("document").map((u) => ix.get(u))
+    .filter((e) => e.path && e.path.startsWith(CRIB_DIR) && !e.path.endsWith("/CLAUDE.md"))
+    .map((e) => { const c = cribFront(e.uid); return { uid: e.uid, ...c, date: c.date || e.date || "" }; })
+    .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+}
+
+function viewCrib() {
+  setTitle("Crib sheets");
+  const today = todayISO();
+  const all = cribSheets();
+  if (!all.length) return [h("p", { class: "empty" }, "No crib sheets in this index yet. They live in Sales/Crib Sheets/.")];
+  const cardFor = (c, lead) => h("a", { class: "card crib-row" + (lead ? " lead" : ""), href: "#/crib/" + enc(c.uid) },
+    h("div", { class: "kicker" }, c.date ? (c.date === today ? "Today" : ddmm(c.date).slice(0, 5)) : "Undated"),
+    h("div", { class: "t" }, c.title),
+    c.forWhat ? h("div", { class: "s" }, c.forWhat) : null,
+    h("div", { class: "go" }, "Open ›"));
+  const current = all.filter((c) => !c.date || c.date >= today);
+  const earlier = all.filter((c) => c.date && c.date < today);
+  const out = [];
+  if (current.length) out.push(h("h2", { class: "tabh" }, "Current ", h("span", { class: "count" }, current.length)), ...current.map((c, i) => cardFor(c, i === 0)));
+  if (earlier.length) out.push(h("details", { class: "fold", open: current.length ? null : "" },
+    h("summary", {}, "Earlier ", h("span", { class: "count" }, earlier.length)), earlier.map((c) => cardFor(c, false))));
+  return out;
+}
+
+function viewCribSheet(uid) {
+  const e = ix.get(uid);
+  if (!e) { setTitle("Crib sheet"); return [h("p", { class: "empty" }, "That crib sheet is not in this index. It may have been renamed since.")]; }
+  const c = cribFront(uid);
+  setTitle("Crib sheet");
+  return [h("div", { class: "crib" },
+    h("div", { class: "kicker" }, c.date ? (c.date === todayISO() ? "Today · " : "") + ddmm(c.date) : "Crib sheet"),
+    h("h2", { class: "headline" }, c.title),
+    c.forWhat ? h("p", { class: "crib-for" }, c.forWhat) : null,
+    mdNode(c.body, e.path)),
+    h("p", { class: "note" }, h("a", { href: "#/card/" + enc(uid) }, "Open it as a vault note ›"))];
+}
+
 function viewFolder(path) {
   setTitle(path.split("/").pop());
   const docs = [...ix.ent.values()].filter((e) => e.kind === "document" && e.path && e.path.startsWith(path + "/"))
@@ -1253,7 +1311,8 @@ async function route() {
   const lit = { meeting: "meetings", folder: "projects", project: "projects" }[tab] || tab;
   document.querySelectorAll(".tabs a").forEach((a) => a.classList.toggle("on", a.dataset.tab === lit));
   document.querySelectorAll(".bar .hbtn").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
-  $("back").hidden = ["news", "diary", "meetings", "projects", "events", "today", "logistics", "browse", "settings"].includes(tab);
+  $("back").hidden = ["news", "diary", "meetings", "projects", "events", "today", "logistics", "browse", "settings"].includes(tab)
+    || (tab === "crib" && parts.length < 2);
   let nodes;
   try {
     if (!ix && tab !== "settings") { go("#/settings", true); return; }
@@ -1263,6 +1322,7 @@ async function route() {
     else if (tab === "meeting") nodes = viewMeeting(decodeURIComponent(parts.slice(1).join("/")));
     else if (tab === "projects") nodes = viewProjects();
     else if (tab === "events") nodes = viewEvents();
+    else if (tab === "crib") nodes = parts.length > 1 ? viewCribSheet(decodeURIComponent(parts.slice(1).join("/"))) : viewCrib();
     else if (tab === "folder") nodes = viewFolder(decodeURIComponent(parts.slice(1).join("/")));
     else if (tab === "page") nodes = viewPage(decodeURIComponent(parts.slice(1).join("/")), params);
     else if (tab === "project") nodes = viewProjectPage(decodeURIComponent(parts.slice(1).join("/")));

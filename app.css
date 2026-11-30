@@ -371,3 +371,27 @@ a.lg-tile { color: inherit; text-decoration: none; }
 .qans { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .qans .chip { border: 1px solid var(--line); cursor: pointer; font: inherit; font-size: 12.5px;
   white-space: normal; overflow: visible; text-overflow: clip; max-width: 100%; text-align: left; border-radius: 12px; }
+
+/* Crib sheets on the bottom menu (24/11/2026). Sized first for a large Android phone
+   (Pixel 10 Pro XL, about 448 CSS px wide): the line to say is set large enough to read
+   at a glance, and nothing scrolls sideways. */
+.tabs a { min-width: 0; }
+.tabs a span { white-space: nowrap; }
+a.crib-row { display: block; color: inherit; text-decoration: none; }
+a.crib-row .t { font: 600 16.5px/1.3 var(--head); margin: 2px 0 4px; }
+a.crib-row .s { font-size: 13.5px; color: var(--muted); }
+a.crib-row .go { margin-top: 8px; font-size: 13.5px; font-weight: 600; color: var(--link); }
+a.crib-row.lead { border-left: 4px solid var(--forest); }
+.crib { font-size: 15.5px; line-height: 1.5; }
+.crib .headline { font-size: 23px; line-height: 1.25; }
+.crib-for { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+.crib .md h2 { font-size: 16px; margin: 20px 0 6px; padding-top: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.crib .md li { margin: 7px 0; }
+.crib .md p strong:first-child { color: var(--text); }
+.crib .md blockquote.c-say { border-left: 5px solid var(--forest); background: var(--ok-bg); padding: 12px 14px; margin: 12px 0 6px; }
+.crib .md blockquote.c-say > p:first-child { font: 600 12px var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--ok-text); margin: 0 0 6px; }
+.crib .md blockquote.c-say > p + p { font-size: 19px; line-height: 1.45; font-weight: 500; color: var(--text); margin: 0; }
+.crib .md blockquote.c-warning { background: var(--amber-bg); }
+.crib .md blockquote.c-warning > p:first-child { color: var(--amber-text); }
+.crib .md blockquote.c-warning ul { padding-left: 18px; }
+.crib .md a { overflow-wrap: anywhere; }
